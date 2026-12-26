@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Dominó</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Dominó tradicional em rede: abra a mesa, mande o link e jogue com até quatro pessoas, cada uma no seu celular.">
+<meta name="theme-color" content="#1546a0">
+<meta property="og:title" content="Dominó">
+<meta property="og:description" content="Entre na mesa e jogue dominó em rede, cada um no seu celular.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icone.png">
+<link rel="apple-touch-icon" href="icone.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Figtree:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+<main id="inicio" class="tela" hidden>
+  <div class="cartaz" aria-hidden="true" id="cartaz"></div>
+  <div class="entrada">
+    <h1>Dominó</h1>
+    <p id="convite">De duas a quatro pessoas, cada uma no seu celular.</p>
+    <label for="nome">Seu nome</label>
+    <input id="nome" maxlength="14" autocomplete="given-name" enterkeyhint="done">
+    <button id="criar" class="forte">Abrir uma mesa</button>
+    <div class="ou" id="ou">ou entre na mesa de alguém</div>
+    <div class="codigo">
+      <label for="codigo">Código da mesa</label>
+      <input id="codigo" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="4 letras">
+      <button id="entrar">Entrar</button>
+    </div>
+    <button class="liso" data-abre="regras">Ver as regras</button>
+  </div>
+</main>
+
+<main id="espera" class="tela" hidden>
+  <div class="entrada">
+    <h2>Mesa aberta</h2>
+    <p>Quem abrir o link entra direto. Quem estiver no site digita o código.</p>
+    <div id="letras" class="letras" role="img"></div>
+    <button id="convidar" class="forte">Mandar o link</button>
+    <ol id="lugares" class="lugares"></ol>
+    <div id="controles">
+      <button id="computador">Pôr o computador num lugar</button>
+      <button id="duplas">Trocar as duplas</button>
+      <fieldset><legend>A partida vai até</legend>
+        <div class="opcoes" id="alvos"><button data-alvo="50">50</button><button data-alvo="100">100</button><button data-alvo="200">200</button></div>
+      </fieldset>
+      <button id="comecar" class="forte">Começar</button>
+    </div>
+    <p id="aguarde" class="nota"></p>
+    <button class="liso" data-abre="regras">Ver as regras</button>
+    <button class="liso" id="sair1">Sair da mesa</button>
+  </div>
+</main>
+
+<main id="jogo" hidden>
+  <header>
+    <div id="placar"></div>
+    <button id="menu" aria-label="Menu" data-abre="opcoes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </header>
+  <div id="adversarios"></div>
+  <div id="mesa" aria-label="Mesa"><div id="corrente"></div><div id="recado" role="status"></div></div>
+  <section id="eu">
+    <div id="faixa"><div id="vez" aria-live="polite"></div><div id="acoes"></div></div>
+    <div id="mao" aria-label="Sua mão"></div>
+  </section>
+</main>
+
+<dialog id="fim"></dialog>
+<dialog id="opcoes">
+  <h2>Mesa <span id="codigo2"></span></h2>
+  <button id="convidar2">Mandar o link</button>
+  <button id="som"></button>
+  <button data-abre="regras">Ver as regras</button>
+  <button id="sair2">Sair da partida</button>
+  <p class="nota">Se você sair, o computador joga no seu lugar.</p>
+  <button class="forte" data-fecha>Voltar ao jogo</button>
+</dialog>
+<dialog id="regras">
+  <h2>Regras</h2>
+  <ul>
+    <li><b>Pedras:</b> são 28, de 0-0 a 6-6. Cada pessoa recebe 7, e o resto fica no monte.</li>
+    <li><b>Saída:</b> na primeira mão sai quem tem a maior carroça. Com quatro pessoas, é sempre a sena. Depois, sai quem venceu a mão anterior.</li>
+    <li><b>Vez:</b> a roda anda para a direita.</li>
+    <li><b>Comprar:</b> com duas ou três pessoas, quem não tem pedra que encaixe compra do monte até achar uma.</li>
+    <li><b>Passar:</b> só passa quem não tem pedra que encaixe e já não há monte.</li>
+    <li><b>Duplas:</b> com quatro pessoas, quem senta de frente joga junto.</li>
+    <li><b>Bater:</b> quem fica sem pedras vence a mão e ganha os pontos que sobraram na mão dos adversários.</li>
+    <li><b>Jogo fechado:</b> se nenhuma pedra serve mais, vence quem tem menos pontos na mão e leva os pontos dos outros. Se empatar, ninguém pontua.</li>
+    <li><b>Partida:</b> ganha quem chegar primeiro a 50, 100 ou 200 pontos, como a mesa escolher.</li>
+    <li><b>Quem sumir:</b> depois de 45 segundos fora, o computador joga pela pessoa até ela voltar.</li>
+  </ul>
+  <button class="forte" data-fecha>Entendi</button>
+</dialog>
+<div id="aviso" role="alert"></div>
+
+<script src="jogo.js"></script>
+</body>
+</html>
