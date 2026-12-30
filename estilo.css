@@ -1,22 +1,23 @@
-:root{--mesa:#1a50b5;--funda:#123b8c;--borda:#0d2c6b;--marfim:#fdf7e6;--tinta:#13203d;--amarelo:#ffc928;--claro:#dfe9ff;--vermelho:#d8372a;color-scheme:light}
+:root{--mesa:#1a50b5;--funda:#123b8c;--borda:#0d2c6b;--marfim:#fdf7e6;--tinta:#13203d;--amarelo:#ffc928;--claro:#dfe9ff;--vermelho:#d8372a;color-scheme:light dark}
+/* O jogo tem as próprias cores para o modo escuro. Declarar isso faz o navegador não escurecer a página por conta própria. */
+@media (prefers-color-scheme:dark){:root{--mesa:#17479f;--funda:#103680;--borda:#0a245c}}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%}
-body{margin:0;background:var(--mesa);color:#fff;font:16px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+body{margin:0;background:var(--mesa);color:#fff;font:16px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;touch-action:pan-x pan-y}
 h1,h2{font-family:"Lilita One",Figtree,system-ui,sans-serif;font-weight:400;line-height:1.05;margin:0}
 h1{font-size:52px}h2{font-size:32px}
 p{margin:0}
 button,input{font:inherit;color:inherit}
 button{min-height:48px;padding:10px 18px;border:2px solid #ffffff66;border-radius:12px;background:none;font-weight:600;cursor:pointer}
 button:active{transform:translateY(1px)}
-button:disabled{opacity:.5;cursor:default}
+button:disabled{opacity:.6;cursor:default}
 button.forte{background:var(--amarelo);border-color:var(--amarelo);color:var(--tinta);font-weight:800;font-size:18px}
 button.liso{border-color:transparent;text-decoration:underline;text-underline-offset:3px;color:var(--claro)}
 :focus-visible{outline:3px solid #fff;outline-offset:2px}
 
 /* pedra: a unidade --u é a largura; a altura é o dobro */
-.pedra{display:block;width:var(--u);height:calc(var(--u)*2);filter:drop-shadow(0 calc(var(--u)*.05) 0 #b9ac86) drop-shadow(0 calc(var(--u)*.07) calc(var(--u)*.05) #0006)}
-.pedra svg{display:block;width:100%;height:100%}
+.pedra{display:block;width:var(--u);height:calc(var(--u)*2)}
 
 /* início e espera */
 .tela{min-height:100%;display:flex;flex-direction:column;align-items:center}
@@ -65,8 +66,7 @@ fieldset{border:0;margin:0;padding:0}legend{padding:0 0 6px;font-weight:600}
 .costas i{flex:0 1 9px;height:18px;border-radius:2px;background:var(--marfim);box-shadow:inset 0 0 0 1px #b9ac86}
 #mesa{position:relative;overflow:hidden;margin:8px;border-radius:16px;background:var(--funda);box-shadow:inset 0 0 0 3px var(--borda)}
 #corrente{position:absolute;left:50%;top:50%;width:0;height:0}
-#corrente .pedra{position:absolute;transition:left .25s,top .25s,width .25s,height .25s;filter:drop-shadow(0 1px 0 #b9ac86) drop-shadow(0 2px 2px #0005)}
-#corrente .ultima svg{border-radius:7%;outline:3px solid var(--amarelo);outline-offset:-1px}
+#corrente .pedra{position:absolute;transition:left .25s,top .25s,width .25s,height .25s}
 #corrente .nova{animation:cai .28s ease-out}
 @keyframes cai{from{opacity:0;scale:1.6}}
 .ponta{position:absolute;padding:0;min-height:0;border:3px dashed var(--amarelo);border-radius:10px;background:#ffc92833;animation:pulsa 1s infinite alternate}
@@ -84,11 +84,9 @@ fieldset{border:0;margin:0;padding:0}legend{padding:0 0 6px;font-weight:600}
 #acoes button{flex:1;max-width:340px;padding:6px 8px}
 #mao{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 5px;padding:14px 0 2px;max-width:640px;margin:0 auto}
 #mao button{border:0;padding:0;min-height:0;border-radius:8px;transition:translate .15s,opacity .15s}
-#mao button.serve{translate:0 -6px;box-shadow:0 0 0 3px var(--amarelo)}
-#mao button.naoserve{opacity:.45}
-#mao button.escolhida{translate:0 -12px;box-shadow:0 0 0 5px var(--amarelo)}
+#mao button.serve{translate:0 -6px}
+#mao button.escolhida{translate:0 -12px}
 #mao button:disabled{opacity:1;cursor:default}
-#mao button.naoserve:disabled{opacity:.45}
 
 dialog{border:0;border-radius:18px;background:var(--marfim);color:var(--tinta);padding:22px 18px;width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 32px);overflow-y:auto}
 dialog::backdrop{background:#081b45b3}

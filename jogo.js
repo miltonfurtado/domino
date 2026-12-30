@@ -18,9 +18,24 @@ let som = guarda.get('som') !== false;
 // ---------- pedras ----------
 const PONTOS = [[], [[25, 25]], [[13, 13], [37, 37]], [[13, 13], [25, 25], [37, 37]], [[13, 13], [37, 13], [13, 37], [37, 37]],
   [[13, 13], [37, 13], [25, 25], [13, 37], [37, 37]], [[13, 12], [37, 12], [13, 25], [37, 25], [13, 38], [37, 38]]];
-const metade = (n, y) => PONTOS[n].map(([a, b]) => `<circle cx="${a}" cy="${b + y}" r="5"/>`).join('');
-const desenho = (a, b) => `<svg viewBox="0 0 50 100" aria-hidden="true"><rect x="1" y="1" width="48" height="98" rx="7" fill="#fdf7e6"/><path d="M8 50h34" stroke="#13203d" stroke-width="1.6"/><g fill="#13203d">${metade(a, 0)}${metade(b, 50)}</g><circle cx="25" cy="50" r="3.4" fill="#c79a2b"/></svg>`;
-const pedra = (a, b, u) => { const e = el('span', 'pedra'); e.innerHTML = desenho(a, b); if (u) e.style.setProperty('--u', u + 'px'); return e; };
+// A pedra é uma imagem pronta (canvas), e não SVG com cores soltas: o modo escuro forçado de alguns navegadores,
+// como o Samsung Internet, troca cada cor por conta própria e deixava pontos e fundo quase iguais.
+// Estados: '' normal, 'serve' pode jogar, 'escolhida', 'ultima' jogada na mesa, 'fraca' não encaixa.
+const CORES = { '': ['#fffdf4', '#f3e9cc'], fraca: ['#aab6d3', '#97a5c7'] };
+function pinta(cv, a, b, estado = '') {
+  const k = [a, b, estado].join(); if (cv.dataset.k === k) return; cv.dataset.k = k;
+  cv.width = 150; cv.height = 300;
+  const c = cv.getContext('2d'), [clara, sombra] = CORES[estado] || CORES['']; c.scale(3, 3);
+  const caixa = (x, y, w, h, r, cor) => { c.fillStyle = cor; c.beginPath(); c.roundRect(x, y, w, h, r); c.fill(); };
+  caixa(.5, 1.5, 49, 98, 7, estado === 'fraca' ? '#6f7fa6' : '#b9ac86'); // a borda de baixo dá a espessura
+  const g = c.createLinearGradient(0, 0, 50, 100); g.addColorStop(0, clara); g.addColorStop(1, sombra);
+  if (estado === 'serve' || estado === 'ultima' || estado === 'escolhida') { const t = estado === 'escolhida' ? 6 : 4.5; caixa(.5, .5, 49, 97.5, 7, '#ffb700'); caixa(.5 + t, .5 + t, 49 - 2 * t, 97.5 - 2 * t, 4, g); }
+  else caixa(.5, .5, 49, 97, 7, g);
+  c.fillStyle = '#0e1a36'; c.fillRect(9, 48.8, 32, 1.9);
+  for (const [n, y] of [[a, 0], [b, 50]]) for (const [px, py] of PONTOS[n]) { c.beginPath(); c.arc(px, py + y, 5.2, 0, 7); c.fill(); }
+  c.fillStyle = '#c08a12'; c.beginPath(); c.arc(25, 49.8, 3.4, 0, 7); c.fill();
+}
+const pedra = (a, b, u, estado) => { const e = el('canvas', 'pedra'); pinta(e, a, b, estado); if (u) e.style.setProperty('--u', u + 'px'); return e; };
 const lados = p => [p / 10 | 0, p % 10];
 const nomePedra = p => lados(p).join(' e ');
 
@@ -243,7 +258,7 @@ function mesa() {
     e.style.left = (q.x - mx) * u - t / 2 + 'px'; e.style.top = (q.y - my) * u - t + 'px'; e.style.transform = `rotate(${q.ang}deg)`;
   });
   for (const e of vivos.values()) e.remove();
-  const ult = s.eventos.findLast?.(x => x.tipo === 'jogou')?.pedra; c.querySelectorAll('.pedra').forEach(x => x.classList.toggle('ultima', x.dataset.p === String(ult)));
+  const ult = s.eventos.findLast?.(x => x.tipo === 'jogou')?.pedra; a.cx.forEach((q, i) => pinta(c.querySelector(`[data-p="${s.mesa[i]}"]`), q.p[0], q.p[1], s.mesa[i] === ult ? 'ultima' : ''));
   c.querySelectorAll('.ponta').forEach(e => e.remove());
   if (escolhida != null) for (const l of ['e', 'd']) {
     const q = a[l], b = el('button', 'ponta'); b.setAttribute('aria-label', l === 'e' ? 'Jogar na ponta do ' + lados(s.mesa[0])[0] : 'Jogar na ponta do ' + lados(s.mesa.at(-1))[1]);
@@ -276,8 +291,8 @@ function eu() {
   let u = Math.min(innerHeight < 620 ? 40 : 46, L / porLinha - 5); if (n > 7) u = Math.min(u, innerHeight * .055); if (baixa) u = Math.min(38, (innerWidth * .74 - 20) / n - 5);
   $('mao').replaceChildren(...s.mao.map(p => {
     const b = el('button'), [x, y] = lados(p), ok = pode.includes(p);
-    b.append(pedra(x, y, u)); b.setAttribute('aria-label', `Pedra ${nomePedra(p)}`); b.disabled = !ok;
-    if (minha) b.classList.add(ok ? 'serve' : 'naoserve'); if (p === escolhida) b.classList.add('escolhida');
+    b.append(pedra(x, y, u, p === escolhida ? 'escolhida' : !minha ? '' : ok ? 'serve' : 'fraca')); b.setAttribute('aria-label', `Pedra ${nomePedra(p)}`); b.disabled = !ok;
+    if (ok) b.classList.add('serve'); if (p === escolhida) b.classList.add('escolhida');
     b.onclick = () => {
       if (ocupado) return;
       if (vazia) return age('jogar', { pedra: p, lado: 'd' });
