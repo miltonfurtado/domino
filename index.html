@@ -47,6 +47,9 @@
     <div id="controles">
       <button id="computador">Pôr o computador num lugar</button>
       <button id="duplas">Trocar as duplas</button>
+      <fieldset><legend>Nível do computador</legend>
+        <div class="opcoes" id="niveis"><button data-nivel="1">Fácil</button><button data-nivel="2">Médio</button><button data-nivel="3">Difícil</button></div>
+      </fieldset>
       <fieldset><legend>A partida vai até</legend>
         <div class="opcoes" id="alvos"><button data-alvo="50">50</button><button data-alvo="100">100</button><button data-alvo="200">200</button></div>
       </fieldset>
@@ -78,7 +81,7 @@
   <button id="som"></button>
   <button data-abre="regras">Ver as regras</button>
   <button id="sair2">Sair da partida</button>
-  <p class="nota">Se você sair, o computador joga no seu lugar.</p>
+  <p class="nota" id="notaSair"></p>
   <button class="forte" data-fecha>Voltar ao jogo</button>
 </dialog>
 <dialog id="regras">
@@ -94,11 +97,12 @@
     <li><b>Jogo fechado:</b> se nenhuma pedra serve mais, vence quem tem menos pontos na mão e leva os pontos dos outros. Se empatar, ninguém pontua.</li>
     <li><b>Partida:</b> ganha quem chegar primeiro a 50, 100 ou 200 pontos, como a mesa escolher.</li>
     <li><b>Quem sumir:</b> depois de 45 segundos fora, o computador joga pela pessoa até ela voltar.</li>
+    <li><b>Computador:</b> quem abre a mesa escolhe o nível. No fácil, ele solta a pedra mais pesada. No médio, lembra o que saiu e quem passou e tenta trancar o próximo. No difícil, calcula a mão até o fim e joga com o parceiro. Em nenhum nível ele vê a mão dos outros.</li>
   </ul>
   <button class="forte" data-fecha>Entendi</button>
 </dialog>
 <div id="aviso" role="alert"></div>
 
-<script src="jogo.js?v=2"></script>
+<script src="jogo.js?v=3"></script>
 </body>
 </html>

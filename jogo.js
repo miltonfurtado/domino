@@ -37,6 +37,7 @@ function pinta(cv, a, b, estado = '') {
 }
 const pedra = (a, b, u, estado) => { const e = el('canvas', 'pedra'); pinta(e, a, b, estado); if (u) e.style.setProperty('--u', u + 'px'); return e; };
 const lados = p => [p / 10 | 0, p % 10];
+const NIVEIS = ['', 'fácil', 'médio', 'difícil'];
 const nomePedra = p => lados(p).join(' e ');
 
 // ---------- servidor ----------
@@ -123,6 +124,7 @@ $('sair1').onclick = $('sair2').onclick = sai;
 $('computador').onclick = () => age('computador');
 $('duplas').onclick = () => age('duplas');
 $('comecar').onclick = () => age('comecar');
+$('niveis').onclick = e => e.target.dataset.nivel && age('nivel', { valor: +e.target.dataset.nivel });
 $('alvos').onclick = e => e.target.dataset.alvo && age('alvo', { valor: +e.target.dataset.alvo });
 $('som').onclick = () => { som = !som; guarda.set('som', som); textoSom(); if (som) estalo(); };
 const textoSom = () => $('som').textContent = som ? 'Desligar o som' : 'Ligar o som'; textoSom();
@@ -189,12 +191,14 @@ function espera() {
   $('controles').hidden = !dono; $('computador').hidden = q; $('duplas').hidden = !q;
   $('comecar').disabled = j.length < 2;
   for (const b of $('alvos').children) { b.setAttribute('aria-pressed', +b.dataset.alvo === s.alvo); }
+  for (const b of $('niveis').children) { b.setAttribute('aria-pressed', +b.dataset.nivel === s.nivel); }
   $('aguarde').textContent = dono ? (j.length < 2 ? 'Falta pelo menos mais uma pessoa.' : q ? 'Mesa cheia: vocês jogam em duplas.' : 'Dá para começar ou esperar mais gente.')
-    : `Partida até ${s.alvo} pontos. Esperando ${j.find(x => !x.bot)?.nome} começar.`;
+    : `Partida até ${s.alvo} pontos${j.some(x => x.bot) ? `, com o computador no nível ${NIVEIS[s.nivel]}` : ''}. Esperando ${j.find(x => !x.bot)?.nome} começar.`;
 }
 
 function topo() {
   $('codigo2').textContent = s.codigo;
+  $('notaSair').textContent = `Se você sair, o computador joga no seu lugar, no nível ${NIVEIS[s.nivel]}.`;
   const p = s.placar.map((v, i) => { const e = el('span', '', nomeTime(i) + ' '); e.append(el('b', '', v)); return [timeDe(s.eu) === i ? -1 : i, e]; }).sort((a, b) => a[0] - b[0]).map(x => x[1]);
   $('placar').replaceChildren(...p, el('small', '', `até ${s.alvo}`));
   if (s.jogadores.length < 4) { const m = el('span', 'monte', 'Monte '); m.append(el('b', '', s.monte)); $('placar').append(m); }
