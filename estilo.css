@@ -128,3 +128,21 @@ dialog ul{margin:0;padding-left:20px;display:grid;gap:8px}
 .adv .navoz{position:absolute;top:4px;right:4px}
 .adv:has(.navoz) strong{padding:0 14px}
 .falando{box-shadow:0 0 0 3px #6ee787}
+
+/* personagens */
+#falas{display:flex;align-items:center;gap:8px;width:100%;max-width:720px;height:58px;margin:0 auto;padding:4px 10px 0}
+#falas~#mesa{margin-top:4px}
+#dita{flex:1;font-size:14.5px;line-height:1.25;max-height:3.75em;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3}
+#dita b,.dita b{color:var(--amarelo)}
+.dita:empty{display:none}
+#fim .dita{font-size:15px;min-height:3.9em}#fim .dita b{color:var(--vermelho)}
+#falar{flex:none;min-height:44px;padding:4px 12px;font-size:14px;line-height:1.15;border-radius:99px;max-width:104px}
+#falar.aberto{background:var(--amarelo);border-color:var(--amarelo);color:var(--tinta);font-weight:800}
+.adv.dizendo{box-shadow:0 0 0 3px var(--amarelo)}
+#jogo:has(#falas:not([hidden])){grid-template-rows:auto auto auto minmax(0,1fr) auto}
+@media (orientation:landscape) and (max-height:560px){
+  #jogo:has(#falas:not([hidden])){grid-template:auto minmax(0,1fr) auto auto/minmax(150px,24vw) minmax(0,1fr)}
+  #falas{grid-column:1/-1;grid-row:3;height:42px;max-width:none}
+  #dita{-webkit-line-clamp:2;max-height:2.5em}
+  #jogo:has(#falas:not([hidden])) #mesa{grid-column:2;grid-row:2}
+}

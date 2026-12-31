@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Figtree:wght@400;600;800&display=swap">
-<link rel="stylesheet" href="estilo.css?v=3">
+<link rel="stylesheet" href="estilo.css?v=4">
 </head>
 <body>
 
@@ -44,12 +44,16 @@
     <div id="letras" class="letras" role="img"></div>
     <button id="convidar" class="forte">Mandar o link</button>
     <ol id="lugares" class="lugares"></ol>
+    <p id="notaIA" class="nota" hidden></p>
     <button data-mic="longo"></button>
     <div id="controles">
       <button id="computador">Pôr o computador num lugar</button>
       <button id="duplas">Trocar as duplas</button>
       <fieldset><legend>Nível do computador</legend>
         <div class="opcoes" id="niveis"><button data-nivel="1">Fácil</button><button data-nivel="2">Médio</button><button data-nivel="3">Difícil</button></div>
+      </fieldset>
+      <fieldset id="falasDaMesa" hidden><legend>Falas dos personagens</legend>
+        <div class="opcoes" id="modoFala"><button data-fala="prontas">Prontas</button><button data-fala="ia">Com IA</button><button data-fala="ouvem">IA que ouve</button></div>
       </fieldset>
       <fieldset><legend>A partida vai até</legend>
         <div class="opcoes" id="alvos"><button data-alvo="50">50</button><button data-alvo="100">100</button><button data-alvo="200">200</button></div>
@@ -69,6 +73,7 @@
     <button id="menu" aria-label="Menu" data-abre="opcoes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </header>
   <div id="adversarios"></div>
+  <div id="falas" hidden><p id="dita" role="status"></p><button id="falar" hidden>Falar com eles</button></div>
   <div id="mesa" aria-label="Mesa"><div id="corrente"></div><div id="recado" role="status"></div></div>
   <section id="eu">
     <div id="faixa"><div id="vez" aria-live="polite"></div><div id="acoes"></div></div>
@@ -81,6 +86,7 @@
   <h2>Mesa <span id="codigo2"></span></h2>
   <button id="convidar2">Mandar o link</button>
   <button id="som"></button>
+  <button id="vozes"></button>
   <button id="sairVoz" hidden>Sair da conversa por voz</button>
   <button data-abre="regras">Ver as regras</button>
   <button id="sair2">Sair da partida</button>
@@ -102,12 +108,29 @@
     <li><b>Quem sumir:</b> depois de 45 segundos fora, o computador joga pela pessoa até ela voltar.</li>
     <li><b>Voz:</b> quem tocar em Voz e liberar o microfone conversa com os outros da mesa que também tocaram. Quem não tocar joga normalmente, sem falar nem ouvir.</li>
     <li><b>Computador:</b> quem abre a mesa escolhe o nível. No fácil, ele solta a pedra mais pesada. No médio, lembra o que saiu e quem passou e tenta trancar o próximo. No difícil, calcula a mão até o fim e joga com o parceiro. Em nenhum nível ele vê a mão dos outros.</li>
+    <li><b>Personagens:</b> Seu Zé, Dr. Aristides e Tio Bebeto jogam nos lugares do computador e comentam a partida. O Dr. Aristides joga um nível abaixo dos outros. Quando o Tio Bebeto tenta encaixar um número que não serve, é só graça, e a pedra volta.</li>
   </ul>
   <button class="forte" data-fecha>Entendi</button>
 </dialog>
+<dialog id="pedeCodigo">
+  <h2>Código do anfitrião</h2>
+  <p>As falas com IA têm custo. Só quem tem o código liga.</p>
+  <label for="codigoIA">Código</label>
+  <input id="codigoIA" maxlength="60" autocomplete="off" autocapitalize="none" spellcheck="false">
+  <button class="forte" id="confirmaCodigo">Ligar a IA</button>
+  <button data-fecha>Cancelar</button>
+</dialog>
+<dialog id="avisoIA">
+  <h2>Falar com eles</h2>
+  <p>Toque, fale até 10 segundos e toque em Enviar. Essa gravação vai para a IA do Google, que escreve a resposta. O dominó não guarda a gravação.</p>
+  <p>Só o que você gravar aqui é enviado. A conversa por voz entre vocês fica de fora.</p>
+  <button class="forte" id="aceitaIA">Entendi, gravar</button>
+  <button data-fecha>Agora não</button>
+</dialog>
 <div id="aviso" role="alert"></div>
 
-<script src="jogo.js?v=4"></script>
+<script src="jogo.js?v=5"></script>
 <script src="voz.js?v=1"></script>
+<script src="personagens.js?v=1"></script>
 </body>
 </html>

@@ -23,7 +23,7 @@ for (const n of [2, 3, 4]) for (let g = 0; g < N; g++) {
     const v = []; for (const t of tk) v.push(await rpc('ver_mesa', { codigo: c, token: t }));
     const s = v[0];
     v.forEach((x, i) => { ok(x.eu === i, 'lugar'); ok(!('monte' in x && Array.isArray(x.monte)), 'monte exposto');
-      if (x.fase === 'jogando') ok(!x.resultado && Object.keys(x.jogadores[0]).sort().join() === 'bot,n,nome,on,pronto,voz', 'mão alheia exposta'); });
+      if (x.fase === 'jogando') ok(!x.resultado && Object.keys(x.jogadores[0]).sort().join() === 'bot,n,nome,on,pronto,quem,voz', 'mão alheia exposta'); });
     const todas = [...v.flatMap(x => x.mao), ...s.mesa.map(p => { const [a, b] = [p / 10 | 0, p % 10]; return Math.min(a, b) * 10 + Math.max(a, b); })];
     ok(new Set(todas).size === todas.length && todas.length + s.monte === 28, 'pedras somam 28');
     s.mesa.forEach((p, i) => i && ok(s.mesa[i - 1] % 10 === (p / 10 | 0), 'corrente casa'));

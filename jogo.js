@@ -83,7 +83,7 @@ addEventListener('online', consulta);
 const mostraTela = id => { for (const t of ['inicio', 'espera', 'jogo']) $(t).hidden = t !== id; };
 let tAviso; function avisa(t) { $('aviso').textContent = t; $('aviso').classList.add('on'); clearTimeout(tAviso); tAviso = setTimeout(() => $('aviso').classList.remove('on'), 4000); }
 let tRec; function recado(t) { $('recado').textContent = t; $('recado').classList.add('on'); clearTimeout(tRec); tRec = setTimeout(() => $('recado').classList.remove('on'), 1700); }
-function esquece() { sala = null; window.calaVoz?.(); s = null; ultimaFoto = ''; vistoEv = null; mesaAntes = []; geracao++; guarda.set('sala', null); clearTimeout(relogio); if ($('fim').open) $('fim').close(); if ($('opcoes').open) $('opcoes').close(); }
+function esquece() { sala = null; window.calaVoz?.(); window.calaElenco?.(); clearTimeout(tPensa); s = null; ultimaFoto = ''; vistoEv = null; mesaAntes = []; geracao++; guarda.set('sala', null); clearTimeout(relogio); if ($('fim').open) $('fim').close(); if ($('opcoes').open) $('opcoes').close(); }
 const link = () => location.origin + location.pathname + '#' + sala.codigo;
 const doLink = () => (location.hash.match(/^#([A-Za-z]{4})$/)?.[1] || '').toUpperCase();
 
@@ -153,7 +153,8 @@ const nomeTime = t => s.jogadores.length === 4 ? (t === s.eu % 2 ? 'Sua dupla' :
 
 let ultimaFoto = '';
 function mostra(n) {
-  const foto = JSON.stringify([n, escolhida]); // nada mudou: não redesenha, para não engolir um toque no meio
+  window.chegaFala?.(n);
+  const foto = JSON.stringify([{ ...n, falas: 0, chama: 0 }, escolhida]); // nada mudou: não redesenha, para não engolir um toque no meio
   if (foto === ultimaFoto && s) return;
   ultimaFoto = foto;
   const antes = s; s = n;
@@ -171,13 +172,16 @@ function mostra(n) {
     if (e.tipo === 'saida') recado(eu ? 'Você sai' : q + ' sai');
     if (e.tipo === 'entrou') recado(q + ' entrou na mesa');
     if (e.tipo === 'saiu') recado(q + ' saiu; o computador joga');
+    if (e.tipo === 'tentou') recado(`${q} tentou pôr ${e.numero} no ${e.ponta}. Voltou!`);
   }
+  // o Dr. Aristides às vezes para para pensar; o servidor usa a mesma conta
+  clearTimeout(tPensa); if (s.fase === 'jogando' && s.jogadores[s.vez].quem === 'aristides' && vistoEv % 4 === 0) tPensa = setTimeout(() => recado('Dr. Aristides analisa a mesa…'), 1500);
   if (s.fase === 'jogando' && s.vez === s.eu && !(antes?.fase === 'jogando' && antes.vez === s.eu)) navigator.vibrate?.(60);
   if (s.fase === 'jogando') { clearTimeout(tFim); tFim = 0; if ($('fim').open) $('fim').close(); }
   else if ($('fim').open) fim();
   else if (!tFim) tFim = setTimeout(() => { tFim = 0; if (s && s.fase !== 'jogando' && s.fase !== 'espera') { fim(); if (!$('fim').open) $('fim').showModal(); } }, antes?.fase === 'jogando' ? 1500 : 0);
 }
-let tFim = 0;
+let tFim = 0, tPensa = 0;
 
 function espera() {
   mostraTela('espera');
@@ -186,10 +190,15 @@ function espera() {
   $('lugares').replaceChildren(...[0, 1, 2, 3].map(i => {
     const x = j[i]; if (!x) return el('li', 'vago', 'Lugar livre');
     const li = el('li', '', x.nome); li.dataset.lugar = i; if (x.voz) li.append(naVoz(x)); if (i === s.eu) li.append(el('small', '', 'você'));
-    else if (x.bot && dono) { const b = el('button', '', 'Tirar'); b.style.marginLeft = 'auto'; b.onclick = () => age('tirar', { valor: i }); li.append(b); }
+    else if (x.bot && dono) {
+      const b = el('button', '', 'Tirar'); b.onclick = () => age('tirar', { valor: i });
+      if (x.quem && j.filter(y => y.quem).length < 3) { const t = el('button', '', 'Trocar'); t.setAttribute('aria-label', 'Trocar ' + x.nome + ' por outro personagem'); t.onclick = () => age('trocar', { valor: i }); li.append(t); }
+      li.append(b); li.querySelector('button').style.marginLeft = 'auto';
+    }
     if (q) li.append(el('small', '', i % 2 === 0 ? 'dupla A' : 'dupla B'));
     return li;
   }));
+  window.pintaElenco?.(s, dono);
   $('controles').hidden = !dono; $('computador').hidden = q; $('duplas').hidden = !q;
   $('comecar').disabled = j.length < 2;
   for (const b of $('alvos').children) { b.setAttribute('aria-pressed', +b.dataset.alvo === s.alvo); }
@@ -204,10 +213,11 @@ function topo() {
   const p = s.placar.map((v, i) => { const e = el('span', '', nomeTime(i) + ' '); e.append(el('b', '', v)); return [timeDe(s.eu) === i ? -1 : i, e]; }).sort((a, b) => a[0] - b[0]).map(x => x[1]);
   $('placar').replaceChildren(...p, el('small', '', `até ${s.alvo}`));
   if (s.jogadores.length < 4) { const m = el('span', 'monte', 'Monte '); m.append(el('b', '', s.monte)); $('placar').append(m); }
+  setTimeout(() => window.pintaFala?.());
   // da esquerda para a direita: quem joga antes de você, quem está de frente, quem joga depois
   const n = s.jogadores.length, ordem = Array.from({ length: n - 1 }, (_, i) => (s.eu + n - 1 - i) % n);
   $('adversarios').replaceChildren(...ordem.map(l => {
-    const x = s.jogadores[l], v = s.fase === 'jogando' && s.vez === l, e = el('div', 'adv' + (v ? ' vez' : '') + (x.on ? '' : ' fora'));
+    const x = s.jogadores[l], v = s.fase === 'jogando' && s.vez === l, e = el('div', 'adv' + (v ? ' vez' : '') + (x.on ? '' : ' fora') + (x.quem ? ' q-' + x.quem : ''));
     e.dataset.lugar = l; e.append(el('strong', '', x.nome)); if (x.voz) e.append(naVoz(x));
     const c = el('div', 'costas'); for (let i = 0; i < x.n; i++) c.append(el('i')); e.append(c);
     e.append(el('small', '', !x.on ? 'sem conexão' : n === 4 && l % 2 === s.eu % 2 ? `sua dupla: ${x.n}` : `${x.n} ${x.n === 1 ? 'pedra' : 'pedras'}`));
@@ -325,11 +335,11 @@ function fim() {
   const eu = s.jogadores[s.eu], b = el('button', 'forte', acabou ? 'Jogar outra partida' : 'Próxima mão'), falta = s.jogadores.filter((x, i) => !x.pronto && x.on && i !== s.eu).map(x => x.nome);
   b.disabled = eu.pronto; b.onclick = () => age('continuar');
   const y = f.scrollTop, k = JSON.stringify([s.mao_num, s.fase, s.jogadores.map(x => [x.pronto, x.on, x.nome])]); if (f.open && f.dataset.k === k) return; f.dataset.k = k;
-  const cont = [el('h2', '', tit), el('p', '', exp), tot, el('div'), b]; cont[3].append(...linhas);
+  const cont = [el('h2', '', tit), el('p', '', exp), tot, el('div'), b]; if (s.jogadores.some(x => x.quem)) cont.push(el('p', 'dita')); cont[3].append(...linhas);
   if (eu.pronto && falta.length) cont.push(el('p', 'nota', 'Esperando ' + falta.join(' e ') + '.'));
   if (acabou) { const x = el('button', '', 'Sair da mesa'); x.onclick = sai; cont.push(x); }
   const mic = el('button'); mic.dataset.mic = 'longo'; cont.push(mic);
-  f.replaceChildren(...cont); f.scrollTop = y; window.pintaVoz?.();
+  f.replaceChildren(...cont); f.scrollTop = y; window.pintaVoz?.(); window.pintaFala?.();
 }
 
 // ---------- cartaz do início ----------
