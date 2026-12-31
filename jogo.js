@@ -14,6 +14,7 @@ let sala = guarda.get('sala');       // {codigo, token}
 let s = null;                        // última foto da mesa
 let vistoEv = null, escolhida = null, ocupado = false, falhas = 0, relogio = 0, geracao = 0, mesaAntes = [];
 let som = guarda.get('som') !== false;
+const DESENHO = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/><path class="risco" d="M4 3l16 18"/></svg>'; // microfone
 
 // ---------- pedras ----------
 const PONTOS = [[], [[25, 25]], [[13, 13], [37, 37]], [[13, 13], [25, 25], [37, 37]], [[13, 13], [37, 13], [13, 37], [37, 37]],
@@ -82,7 +83,7 @@ addEventListener('online', consulta);
 const mostraTela = id => { for (const t of ['inicio', 'espera', 'jogo']) $(t).hidden = t !== id; };
 let tAviso; function avisa(t) { $('aviso').textContent = t; $('aviso').classList.add('on'); clearTimeout(tAviso); tAviso = setTimeout(() => $('aviso').classList.remove('on'), 4000); }
 let tRec; function recado(t) { $('recado').textContent = t; $('recado').classList.add('on'); clearTimeout(tRec); tRec = setTimeout(() => $('recado').classList.remove('on'), 1700); }
-function esquece() { sala = null; s = null; ultimaFoto = ''; vistoEv = null; mesaAntes = []; geracao++; guarda.set('sala', null); clearTimeout(relogio); if ($('fim').open) $('fim').close(); if ($('opcoes').open) $('opcoes').close(); }
+function esquece() { sala = null; window.calaVoz?.(); s = null; ultimaFoto = ''; vistoEv = null; mesaAntes = []; geracao++; guarda.set('sala', null); clearTimeout(relogio); if ($('fim').open) $('fim').close(); if ($('opcoes').open) $('opcoes').close(); }
 const link = () => location.origin + location.pathname + '#' + sala.codigo;
 const doLink = () => (location.hash.match(/^#([A-Za-z]{4})$/)?.[1] || '').toUpperCase();
 
@@ -145,6 +146,7 @@ function estalo(v = 1) {
 }
 
 // ---------- mostrar a mesa ----------
+const naVoz = x => { const e = el('span', 'navoz' + (x.voz === 2 ? '' : ' fechado')); e.innerHTML = DESENHO; e.setAttribute('role', 'img'); e.setAttribute('aria-label', x.voz === 2 ? 'na conversa' : 'na conversa, com o microfone fechado'); return e; };
 const nome = l => l === s.eu ? 'Você' : s.jogadores[l].nome;
 const timeDe = l => s.jogadores.length === 4 ? l % 2 : l;
 const nomeTime = t => s.jogadores.length === 4 ? (t === s.eu % 2 ? 'Sua dupla' : 'Dupla adversária') : nome(t);
@@ -183,7 +185,7 @@ function espera() {
   $('letras').replaceChildren(...[...s.codigo].map(c => el('span', '', c))); $('letras').setAttribute('aria-label', 'Código ' + s.codigo);
   $('lugares').replaceChildren(...[0, 1, 2, 3].map(i => {
     const x = j[i]; if (!x) return el('li', 'vago', 'Lugar livre');
-    const li = el('li', '', x.nome); if (i === s.eu) li.append(el('small', '', 'você'));
+    const li = el('li', '', x.nome); li.dataset.lugar = i; if (x.voz) li.append(naVoz(x)); if (i === s.eu) li.append(el('small', '', 'você'));
     else if (x.bot && dono) { const b = el('button', '', 'Tirar'); b.style.marginLeft = 'auto'; b.onclick = () => age('tirar', { valor: i }); li.append(b); }
     if (q) li.append(el('small', '', i % 2 === 0 ? 'dupla A' : 'dupla B'));
     return li;
@@ -206,7 +208,7 @@ function topo() {
   const n = s.jogadores.length, ordem = Array.from({ length: n - 1 }, (_, i) => (s.eu + n - 1 - i) % n);
   $('adversarios').replaceChildren(...ordem.map(l => {
     const x = s.jogadores[l], v = s.fase === 'jogando' && s.vez === l, e = el('div', 'adv' + (v ? ' vez' : '') + (x.on ? '' : ' fora'));
-    e.append(el('strong', '', x.nome));
+    e.dataset.lugar = l; e.append(el('strong', '', x.nome)); if (x.voz) e.append(naVoz(x));
     const c = el('div', 'costas'); for (let i = 0; i < x.n; i++) c.append(el('i')); e.append(c);
     e.append(el('small', '', !x.on ? 'sem conexão' : n === 4 && l % 2 === s.eu % 2 ? `sua dupla: ${x.n}` : `${x.n} ${x.n === 1 ? 'pedra' : 'pedras'}`));
     return e;
@@ -326,7 +328,8 @@ function fim() {
   const cont = [el('h2', '', tit), el('p', '', exp), tot, el('div'), b]; cont[3].append(...linhas);
   if (eu.pronto && falta.length) cont.push(el('p', 'nota', 'Esperando ' + falta.join(' e ') + '.'));
   if (acabou) { const x = el('button', '', 'Sair da mesa'); x.onclick = sai; cont.push(x); }
-  f.replaceChildren(...cont); f.scrollTop = y;
+  const mic = el('button'); mic.dataset.mic = 'longo'; cont.push(mic);
+  f.replaceChildren(...cont); f.scrollTop = y; window.pintaVoz?.();
 }
 
 // ---------- cartaz do início ----------
